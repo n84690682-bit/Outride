@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OUTRIDE</title><meta name="description" content="Freestyle Ski und Snowboard im Browser. Allein oder mit Freunden."><meta property="og:title" content="OUTRIDE"><meta property="og:description" content="Freestyle Ski und Snowboard im Browser. Allein oder mit Freunden.">
+<link rel="icon" href="icon-192.png"><meta name="theme-color" content="#070b10">
+<style>html,body{height:100%;margin:0;background:#070b10;color:#fff;font:16px system-ui,-apple-system,sans-serif}main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 24px;box-sizing:border-box;text-align:center}img{width:96px;height:96px;border-radius:22px}#b{width:min(320px,70vw);height:6px;border-radius:3px;background:#1d2732;overflow:hidden}#b i{display:block;height:100%;width:0;background:#fff;transition:width .2s}button{font:inherit;padding:10px 22px;border:0;border-radius:8px;background:#fff;color:#070b10;cursor:pointer}</style></head>
+<body><main><img src="icon-192.png" alt="OUTRIDE"><div id="b"><i></i></div><div id="t">Lädt …</div></main>
+<script>
+(async () => {
+  const T = document.getElementById('t'), B = document.querySelector('#b i'), PARTS = [["spiel-1.bin?v=d9b6384d",10790313],["spiel-2.bin?v=d9b6384d",10790313]], SUM = PARTS.reduce((a, p) => a + p[1], 0);
+  try {
+    if (!('DecompressionStream' in window)) throw new Error('Dieser Browser ist zu alt. Bitte nimm die neuste Version von Chrome.');
+    const adr = fetch('server-adresse.txt', {cache: 'no-cache'}).then(r => r.ok ? r.text() : '').catch(() => '');
+    let got = 0;
+    const load = async ([name, size]) => {
+      for (let n = 0; ; n++) {
+        let mine = 0;
+        try {
+          const r = await fetch(name); if (!r.ok) throw new Error('Datei fehlt: ' + name.split('?')[0]);
+          const rd = r.body.getReader(), out = []; for (;;) { const {done, value} = await rd.read(); if (done) break; out.push(value); mine += value.length; got += value.length; B.style.width = Math.min(100, got / SUM * 100) + '%'; }
+          if (mine !== size) throw new Error('Datei unvollständig: ' + name.split('?')[0]); return new Blob(out);
+        } catch (e) { got -= mine; if (n >= 2) throw e; await new Promise(f => setTimeout(f, 800)); }
+      }
+    };
+    const all = await Promise.all(PARTS.map(load)); T.textContent = 'Startet …';
+    const html = await new Response(new Blob(all).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    const m = /(?:https?:\/\/)?((?:[a-z0-9-]+\.)+[a-z]{2,}|localhost)(:\d+)?/i.exec((await adr).split('\n').filter(l => !/^\s*#/.test(l)).join(' ')), srv = m ? (/^localhost/.test(m[1]) ? 'http://' : 'https://') + m[1].toLowerCase() + (m[2] || '') : '';
+    document.open(); if (srv) window.OUTRIDE_SERVER = srv; document.write(html); document.close();
+  } catch (e) { console.error(e); T.textContent = /^(Dieser|Datei)/.test(e.message) ? e.message : 'Das Spiel konnte nicht geladen werden. Prüfe dein Internet.'; const b = document.createElement('button'); b.textContent = 'Nochmal versuchen'; b.onclick = () => location.reload(); document.querySelector('main').append(b); }
+})();
+</script></body></html>

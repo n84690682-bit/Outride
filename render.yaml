@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: outride-park-7k2m
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: OUTRIDE_KEY
+        generateValue: true
