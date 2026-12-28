@@ -12,6 +12,7 @@ import {attachWS} from './ws.js';
 import {Store} from './store.js';
 import {Hub} from './hub.js';
 import {loadCore} from './gamecore.js';
+import {Zaehler} from './zaehler.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -55,10 +56,11 @@ export async function startServer({port = 2567, dataFile = path.join(ROOT, 'data
 // Nur der Treffpunkt für die Spieler, ohne das Spiel selbst. Läuft gratis bei einem Hoster, unabhängig vom eigenen Computer.
 async function startRelay({port, dataFile, kern, graceMs, log}) {
   const core = loadCore(kern, {log}), store = new Store(dataFile), info = {lan: null, pub: null}, key = process.env.OUTRIDE_KEY || process.env.RENDER_SERVICE_ID || '';
-  const hub = new Hub(core, store, {graceMs, info, key}), server = http.createServer((req, res) => {
+  const zaehler = new Zaehler(), hub = new Hub(core, store, {graceMs, info, key}), server = http.createServer((req, res) => {
     const h = {'access-control-allow-origin': '*', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}, ok = (req.url || '/').split('?')[0];
-    if (ok === '/health') { res.writeHead(200, {...h, 'content-type': 'application/json'}); return res.end(JSON.stringify({ok: true, players: hub.clients.size, lobbies: hub.lobbies.size})); }
-    res.writeHead(ok === '/' ? 200 : 404, {...h, 'content-type': 'text/html; charset=utf-8'}); res.end('<!doctype html><meta name="viewport" content="width=device-width"><body style="font:20px system-ui;padding:40px;background:#0b1118;color:#fff"><h1>Der OUTRIDE-Server läuft ✓</h1><p>Spieler online: ' + hub.clients.size + '</p><p>Das ist nur der Server. Gespielt wird auf deiner Spiel-Seite.</p>');
+    if (ok === '/health') { res.writeHead(200, {...h, 'content-type': 'application/json'}); return res.end('{"ok":true}'); }
+    if (zaehler.handle(req, res, ok, h)) return;
+    res.writeHead(ok === '/' ? 200 : 404, {...h, 'content-type': 'text/html; charset=utf-8'}); res.end('<!doctype html><meta name="viewport" content="width=device-width"><body style="font:20px system-ui;padding:40px;background:#0b1118;color:#fff"><h1>Der OUTRIDE-Server läuft ✓</h1><p>Das ist nur der Server. Gespielt wird auf deiner Spiel-Seite.</p>');
   });
   const ws = attachWS(server, '/ws', (conn, req) => { const fwd = req.headers['x-forwarded-for']; if (fwd) conn.ip = String(fwd).split(',')[0].trim(); hub.connect(conn, false); });
   await new Promise((ok, bad) => { server.once('error', bad); server.listen(port, '0.0.0.0', ok); });
