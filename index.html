@@ -6,7 +6,7 @@
 <body><main><img src="icon-192.png" alt="OUTRIDE"><div id="b"><i></i></div><div id="t">Lädt …</div></main>
 <script>
 (async () => {
-  const T = document.getElementById('t'), B = document.querySelector('#b i'), PARTS = [["spiel-1.bin?v=2042d4c5",10799567],["spiel-2.bin?v=2042d4c5",10799567]], SUM = PARTS.reduce((a, p) => a + p[1], 0);
+  const T = document.getElementById('t'), B = document.querySelector('#b i'), PARTS = [["spiel-1.bin?v=e946d6f4",18133662],["spiel-2.bin?v=e946d6f4",18133661]], SUM = PARTS.reduce((a, p) => a + p[1], 0);
   try {
     if (!('DecompressionStream' in window)) throw new Error('Dieser Browser ist zu alt. Bitte nimm die neuste Version von Chrome.');
     const adr = fetch('server-adresse.txt', {cache: 'no-cache'}).then(r => r.ok ? r.text() : '').catch(() => '');

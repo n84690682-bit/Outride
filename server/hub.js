@@ -18,7 +18,7 @@ export function cleanLook(l) {
   const int = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0;
   return {m: pick(l.m, ['orig', 'tint', 'edit'], 'orig'), sport: pick(l.sport, ['ski', 'board'], 'ski'), stance: pick(l.stance, ['regular', 'goofy'], 'regular'), poles: l.poles !== false,
     c: {body: word(c.body), height: Number.isFinite(c.height) ? Math.min(1.08, Math.max(0.92, c.height)) : 1, skin: int(c.skin, 12), face: int(c.face, 8), hair: word(c.hair), hairColor: int(c.hairColor, 16), beard: word(c.beard)},
-    o: Object.fromEntries(SLOTS.map(s => [s, word(o[s])]))};
+    o: Object.fromEntries(SLOTS.map(s => [s, word(o[s])])), skin: word(l.skin), g: word(l.g)};
 }
 
 class Lobby {
